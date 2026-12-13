@@ -5,6 +5,7 @@ import {
   HardDrive, Layers3, ListChecks, Terminal, Zap,
 } from 'lucide-react';
 import { lessons } from './lessons.js';
+import { Tasks } from './Tasks.jsx';
 
 const storageKey = 'cloudpath-completed';
 const filters = ['All lessons', 'To do', 'Completed'];
@@ -226,6 +227,8 @@ export function App() {
             </section>
           </aside>
         </div>
+
+        <Tasks />
       </main>
     </>
   );
