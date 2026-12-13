@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => ({
-  base: './',
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
   },

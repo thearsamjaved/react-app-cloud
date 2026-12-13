@@ -21,9 +21,9 @@ svg { flex-shrink: 0; }
 .shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .topbar { background: #fff; border-bottom: 1px solid #e2e9e2; }
 .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.wordmark { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 760; letter-spacing: -.8px; }
+.wordmark { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 760; letter-spacing: -.8px; }
 .brand-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; color: #ddffc9; background: #183629; }
-.storage-status { display: flex; align-items: center; gap: 7px; color: #526258; font-size: 12px; font-weight: 550; }
+.storage-status { margin-top: 16px; display: flex; align-items: center; gap: 7px; color: #526258; font-size: 12px; font-weight: 550; }
 .storage-status svg { color: #387450; }
 .workspace { padding-block: 30px 52px; }
 
@@ -103,24 +103,48 @@ svg { flex-shrink: 0; }
 
 .tasks { margin-top: 38px; }
 .task-card { padding: 20px; margin-bottom: 14px; background: #fff; border: 1px solid #e2e9e2; border-radius: 15px; }
-.task-card label { display: grid; gap: 6px; color: #425448; font-size: 13px; font-weight: 600; }
-.task-card input, .task-card select { width: 100%; height: 42px; padding: 0 11px; font: inherit; font-size: 16px; font-weight: 450; color: #192a21; background: #fff; border: 1px solid #89998e; border-radius: 8px; }
-.account-form { display: grid; gap: 14px; max-width: 440px; }
-.account-form h3 { font-size: 16px; font-weight: 720; }
-.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+:is(.task-card, .auth-form) label { display: grid; gap: 6px; color: #425448; font-size: 13px; font-weight: 600; }
+:is(.task-card, .auth-form) :is(input, select) { width: 100%; height: 42px; padding: 0 11px; font: inherit; font-size: 16px; font-weight: 450; color: #192a21; background: #fff; border: 1px solid #89998e; border-radius: 8px; }
 .task-form { display: grid; grid-template-columns: 1fr 1.5fr 130px auto; gap: 13px; align-items: end; }
-.button { height: 42px; padding: 0 17px; font: inherit; font-size: 14px; font-weight: 700; color: #fff; background: #246648; border: 0; border-radius: 8px; cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 17px; text-decoration: none; white-space: nowrap; font: inherit; font-size: 14px; font-weight: 700; color: #fff; background: #246648; border: 0; border-radius: 8px; cursor: pointer; }
 .button:hover { background: #1b5039; }
+.button.secondary { color: #183b28; background: #fff; border: 1px solid #b9c8bc; }
+.button.secondary:hover { background: #eef4ee; }
+.account-actions { display: flex; align-items: center; gap: 10px; }
+.topbar .button { height: 40px; padding-inline: 15px; }
 .text-button { padding: 5px 0; font: inherit; font-size: 13px; font-weight: 650; color: #246648; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: #526258; background: none; border: 0; border-radius: 9px; cursor: pointer; }
 .icon-button:hover { color: #a13328; background: #faeeec; }
-.tasks button:disabled { opacity: .55; cursor: default; }
-.tasks :is(button, input, select):focus-visible { outline: 2px solid #387e59; outline-offset: 2px; }
+:is(.tasks, .auth-form) button:disabled { opacity: .55; cursor: default; }
+:is(a, button, input, select):focus-visible { outline: 2px solid #387e59; outline-offset: 2px; }
 .form-error { margin-bottom: 14px; color: #a13328; font-size: 13px; line-height: 1.5; }
-.account-form .form-error { margin: 0; }
 .task-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .task-title.done { color: #526258; text-decoration: line-through; }
 .task-description { min-width: 0; overflow-wrap: anywhere; }
+
+.tasks-prompt { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.tasks-prompt h3 { font-size: 16px; font-weight: 720; }
+.tasks-prompt p { margin-top: 5px; color: #526258; font-size: 13px; line-height: 1.5; }
+
+.auth-page { padding-block: 44px 60px; }
+.auth-card { display: grid; grid-template-columns: 1fr 1fr; max-width: 940px; min-height: 560px; margin-inline: auto; overflow: hidden; background: #fff; border: 1px solid #e2e9e2; border-radius: 21px; }
+.auth-intro { display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; color: #fff; background: linear-gradient(0deg, #0b1a16 22%, #0b1a1633 85%), url('./assets/cloud.webp') 78% 50% / cover no-repeat #0b1a16; }
+.auth-intro h2 { margin-top: 14px; font-size: 34px; line-height: 1.1; font-weight: 730; letter-spacing: -.045em; }
+.auth-intro ul { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; color: #d3dfd7; font-size: 14px; }
+.auth-intro li { display: flex; align-items: center; gap: 9px; }
+.auth-intro li svg { color: #bce9a8; }
+.auth-form { display: grid; align-content: center; gap: 17px; padding: 44px; }
+.auth-form h1 { font-size: 27px; font-weight: 740; letter-spacing: -.9px; }
+.auth-form .button { height: 46px; }
+.auth-form .form-error { margin: 0; }
+.auth-subtitle { margin-top: 6px; color: #526258; font-size: 14px; }
+.auth-switch { color: #526258; font-size: 14px; text-align: center; }
+.text-link { color: #246648; font-weight: 650; }
+.password-field { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 6px; }
+.password-field .text-button { padding: 0 2px; }
+.password-field input, .field-hint { grid-column: 1 / -1; }
+.field-hint { color: #526258; font-size: 12px; }
+.form-notice { padding: 11px 13px; color: #1d3e2b; background: #eaf2e8; border-radius: 8px; font-size: 13px; line-height: 1.5; }
 
 @media (max-width: 950px) {
   .dashboard { grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; }
@@ -131,13 +155,19 @@ svg { flex-shrink: 0; }
   .shell { width: calc(100% - 36px); }
   .dashboard { grid-template-columns: 1fr; }
   .task-form { grid-template-columns: 1fr; }
+  .auth-page { padding-block: 24px 40px; }
+  .auth-card { grid-template-columns: 1fr; max-width: 480px; min-height: 0; }
+  .auth-intro { display: none; }
   .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-row: 1; }
   .hero::before { background-image: linear-gradient(90deg, #0b1a16 0%, #0b1a163d 85%), url('./assets/cloud.webp'); background-position: 66% 50%; }
 }
 
 @media (max-width: 500px) {
   .topbar-inner { min-height: 60px; }
-  .storage-status { font-size: 11px; }
+  .topbar .button { padding-inline: 12px; font-size: 13px; }
+  .account-actions { gap: 7px; }
+  .tasks-prompt { align-items: flex-start; flex-direction: column; }
+  .auth-form { padding: 28px 22px; }
   .workspace { padding-top: 18px; }
   .hero { align-items: flex-end; min-height: 395px; padding: 23px; border-radius: 16px; }
   .hero::before {

@@ -4,7 +4,11 @@ import {
   ArrowRight, BookOpen, Box, Check, ChevronDown, Clock3, Cloud,
   HardDrive, Layers3, ListChecks, Terminal, Zap,
 } from 'lucide-react';
+import { isSignedIn, signOut } from './api.js';
+import { AuthPage } from './AuthPage.jsx';
 import { lessons } from './lessons.js';
+import { Link } from './Link.jsx';
+import { navigate, usePage } from './router.js';
 import { Tasks } from './Tasks.jsx';
 
 const storageKey = 'cloudpath-completed';
@@ -64,7 +68,7 @@ function Lesson({ lesson, index, done, expanded, onExpand, onToggle }) {
   );
 }
 
-export function App() {
+function Home({ signedIn, onSessionEnd }) {
   const [completed, setCompleted] = useState(readProgress);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [filter, setFilter] = useState(filters[0]);
@@ -115,121 +119,181 @@ export function App() {
   });
 
   return (
+    <main className="shell workspace">
+      <section className="hero" aria-labelledby="page-title">
+        <div className="hero-content">
+          <span className="eyebrow">Learning roadmap</span>
+          <h1 id="page-title">Cloud computing<br />from the ground up.</h1>
+          <p>Build practical skills in the terminal, containers, and Azure, one short lesson at a time.</p>
+          <Pressable
+            role="button"
+            onPress={openNextLesson}
+            style={({ hovered }) => [styles.heroButton, hovered && styles.heroButtonHovered]}
+          >
+            <Text style={styles.heroButtonText}>
+              {nextLesson ? (completed.size ? 'Continue learning' : 'Start learning') : 'Review lessons'}
+            </Text>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Pressable>
+        </div>
+      </section>
+
+      <div className="dashboard">
+        <section aria-labelledby="lesson-heading">
+          <div className="section-heading">
+            <div>
+              <h2 id="lesson-heading">Your learning path</h2>
+              <p>{lessons.length} lessons <span aria-hidden="true">·</span> {Math.floor(totalMinutes / 60)} hr {totalMinutes % 60} min</p>
+            </div>
+            <View role="group" aria-label="Filter lessons" style={styles.filters}>
+              {filters.map((name, index) => (
+                <Pressable
+                  key={name}
+                  nativeID={`filter-${index}`}
+                  role="button"
+                  aria-pressed={filter === name}
+                  onPress={() => setFilter(name)}
+                  style={({ hovered }) => [
+                    styles.filter,
+                    hovered && styles.filterHovered,
+                    filter === name && styles.activeFilter,
+                  ]}
+                >
+                  <Text style={[styles.filterText, filter === name && styles.activeFilterText]}>{name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </div>
+
+          {visibleLessons.length ? (
+            <ul className="lesson-list" role="list">
+              {visibleLessons.map((lesson) => (
+                <Lesson
+                  key={lesson.id}
+                  lesson={lesson}
+                  index={lessons.indexOf(lesson)}
+                  done={completed.has(lesson.id)}
+                  expanded={expandedId === lesson.id}
+                  onExpand={() => setExpandedId(expandedId === lesson.id ? null : lesson.id)}
+                  onToggle={() => toggleCompleted(lesson.id)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="empty" role="status">
+              {filter === 'Completed' ? 'Completed lessons will appear here.' : 'You’ve completed every lesson.'}
+            </p>
+          )}
+        </section>
+
+        <aside className="sidebar" aria-label="Learning overview">
+          <section className="progress-card" aria-labelledby="progress-heading">
+            <div className="card-title">
+              <ListChecks size={19} aria-hidden="true" />
+              <h2 id="progress-heading">Your progress</h2>
+            </div>
+            <div className="progress-summary" role="status">
+              <div className="progress-ring" style={{ '--progress': `${percent}%` }}>
+                <strong>{percent}%</strong>
+              </div>
+              <div>
+                <strong>{completed.size} of {lessons.length} lessons</strong>
+                <p>completed</p>
+              </div>
+            </div>
+            <p className="storage-status" role="status">
+              <HardDrive size={14} aria-hidden="true" />
+              {storageAvailable ? 'Saved in this browser' : 'Saved for this session only'}
+            </p>
+          </section>
+
+          <section className="next-card" aria-labelledby="next-heading">
+            <div className="card-title">
+              <Clock3 size={18} aria-hidden="true" />
+              <h2 id="next-heading">{nextLesson ? 'Up next' : 'Roadmap complete'}</h2>
+            </div>
+            {nextLesson ? (
+              <>
+                <h3>{nextLesson.title}</h3>
+                <p>{nextLesson.summary}</p>
+              </>
+            ) : <p>You’ve finished all {lessons.length} lessons.</p>}
+          </section>
+        </aside>
+      </div>
+
+      <Tasks signedIn={signedIn} onSessionEnd={onSessionEnd} />
+    </main>
+  );
+}
+
+const pageTitles = {
+  '/': 'Cloudpath | Cloud Computing Roadmap',
+  '/login': 'Log in | Cloudpath',
+  '/signup': 'Sign up | Cloudpath',
+};
+
+export function App() {
+  const currentPage = usePage();
+  const [signedIn, setSignedIn] = useState(isSignedIn);
+  const [notice, setNotice] = useState('');
+  // Someone already logged in has no use for the account pages.
+  const page = signedIn ? '/' : currentPage;
+
+  useEffect(() => {
+    document.title = pageTitles[page];
+    if (page !== currentPage) navigate(page, { replace: true });
+  }, [page, currentPage]);
+
+  function handleSignedIn() {
+    setNotice('');
+    setSignedIn(true);
+    navigate('/', { replace: true });
+    // Wait for the home page to render before scrolling to the tasks.
+    setTimeout(() => document.getElementById('tasks')?.scrollIntoView());
+  }
+
+  function handleSignOut() {
+    signOut();
+    setSignedIn(false);
+  }
+
+  function handleSessionEnd() {
+    handleSignOut();
+    setNotice('Your session has ended. Log in again.');
+    navigate('/login');
+  }
+
+  return (
     <>
       <header className="topbar">
         <div className="shell topbar-inner">
-          <div className="wordmark">
+          <Link className="wordmark" to="/">
             <span className="brand-icon"><Cloud size={20} aria-hidden="true" /></span>
             <span>Cloudpath</span>
-          </div>
-          <div className="storage-status" role="status">
-            <HardDrive size={14} aria-hidden="true" />
-            <span>{storageAvailable ? 'Progress saved locally' : 'Progress saved for this session'}</span>
-          </div>
+          </Link>
+          <nav className="account-actions" aria-label="Account">
+            {signedIn ? (
+              <button className="button secondary" type="button" onClick={handleSignOut}>Log out</button>
+            ) : (
+              <>
+                <Link className="button secondary" to="/login" aria-current={page === '/login' ? 'page' : undefined}>Log in</Link>
+                <Link className="button" to="/signup" aria-current={page === '/signup' ? 'page' : undefined}>Sign up</Link>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
-      <main className="shell workspace">
-        <section className="hero" aria-labelledby="page-title">
-          <div className="hero-content">
-            <span className="eyebrow">Learning roadmap</span>
-            <h1 id="page-title">Cloud computing<br />from the ground up.</h1>
-            <p>Build practical skills in the terminal, containers, and Azure, one short lesson at a time.</p>
-            <Pressable
-              role="button"
-              onPress={openNextLesson}
-              style={({ hovered }) => [styles.heroButton, hovered && styles.heroButtonHovered]}
-            >
-              <Text style={styles.heroButtonText}>
-                {nextLesson ? (completed.size ? 'Continue learning' : 'Start learning') : 'Review lessons'}
-              </Text>
-              <ArrowRight size={17} aria-hidden="true" />
-            </Pressable>
-          </div>
-        </section>
-
-        <div className="dashboard">
-          <section aria-labelledby="lesson-heading">
-            <div className="section-heading">
-              <div>
-                <h2 id="lesson-heading">Your learning path</h2>
-                <p>{lessons.length} lessons <span aria-hidden="true">·</span> {Math.floor(totalMinutes / 60)} hr {totalMinutes % 60} min</p>
-              </div>
-              <View role="group" aria-label="Filter lessons" style={styles.filters}>
-                {filters.map((name, index) => (
-                  <Pressable
-                    key={name}
-                    nativeID={`filter-${index}`}
-                    role="button"
-                    aria-pressed={filter === name}
-                    onPress={() => setFilter(name)}
-                    style={({ hovered }) => [
-                      styles.filter,
-                      hovered && styles.filterHovered,
-                      filter === name && styles.activeFilter,
-                    ]}
-                  >
-                    <Text style={[styles.filterText, filter === name && styles.activeFilterText]}>{name}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </div>
-
-            {visibleLessons.length ? (
-              <ul className="lesson-list" role="list">
-                {visibleLessons.map((lesson) => (
-                  <Lesson
-                    key={lesson.id}
-                    lesson={lesson}
-                    index={lessons.indexOf(lesson)}
-                    done={completed.has(lesson.id)}
-                    expanded={expandedId === lesson.id}
-                    onExpand={() => setExpandedId(expandedId === lesson.id ? null : lesson.id)}
-                    onToggle={() => toggleCompleted(lesson.id)}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p className="empty" role="status">
-                {filter === 'Completed' ? 'Completed lessons will appear here.' : 'You’ve completed every lesson.'}
-              </p>
-            )}
-          </section>
-
-          <aside className="sidebar" aria-label="Learning overview">
-            <section className="progress-card" aria-labelledby="progress-heading">
-              <div className="card-title">
-                <ListChecks size={19} aria-hidden="true" />
-                <h2 id="progress-heading">Your progress</h2>
-              </div>
-              <div className="progress-summary" role="status">
-                <div className="progress-ring" style={{ '--progress': `${percent}%` }}>
-                  <strong>{percent}%</strong>
-                </div>
-                <div>
-                  <strong>{completed.size} of {lessons.length} lessons</strong>
-                  <p>completed</p>
-                </div>
-              </div>
-            </section>
-
-            <section className="next-card" aria-labelledby="next-heading">
-              <div className="card-title">
-                <Clock3 size={18} aria-hidden="true" />
-                <h2 id="next-heading">{nextLesson ? 'Up next' : 'Roadmap complete'}</h2>
-              </div>
-              {nextLesson ? (
-                <>
-                  <h3>{nextLesson.title}</h3>
-                  <p>{nextLesson.summary}</p>
-                </>
-              ) : <p>You’ve finished all {lessons.length} lessons.</p>}
-            </section>
-          </aside>
-        </div>
-
-        <Tasks />
-      </main>
+      {page === '/' ? <Home signedIn={signedIn} onSessionEnd={handleSessionEnd} /> : (
+        <AuthPage
+          key={page}
+          creating={page === '/signup'}
+          notice={notice}
+          onNotice={setNotice}
+          onSignedIn={handleSignedIn}
+        />
+      )}
     </>
   );
 }

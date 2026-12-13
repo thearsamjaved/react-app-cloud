@@ -1,72 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
-import {
-  createTodo, deleteTodo, isSignedIn, listTodos, signIn, signOut, signUp, updateTodo,
-} from './api.js';
+import { createTodo, deleteTodo, listTodos, updateTodo } from './api.js';
+import { Link } from './Link.jsx';
 
 const priorities = [[1, 'Low'], [2, 'Medium'], [3, 'High']];
 const priorityName = (value) => priorities.find(([number]) => number === value)?.[1] ?? value;
 
-function AccountForm({ notice, onSignedIn }) {
-  const [creating, setCreating] = useState(false);
-  const [error, setError] = useState(notice);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(event) {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
-    setError('');
-    try {
-      if (creating) {
-        await signUp(values);
-        setCreating(false);
-      }
-      await signIn(values.email, values.password);
-      onSignedIn();
-    } catch (failure) {
-      setError(failure.message);
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="task-card account-form" onSubmit={submit}>
-      <h3>{creating ? 'Create an account' : 'Sign in to see your tasks'}</h3>
-      {creating && (
-        <>
-          <label>Full name<input name="fullName" autoComplete="name" maxLength={50} required /></label>
-          <label>Username<input name="username" autoComplete="username" maxLength={50} required /></label>
-        </>
-      )}
-      <label>Email<input name="email" type="email" autoComplete="email" maxLength={50} required /></label>
-      <label>
-        Password
-        <input
-          name="password"
-          type="password"
-          autoComplete={creating ? 'new-password' : 'current-password'}
-          minLength={8}
-          maxLength={256}
-          required
-        />
-      </label>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="form-actions">
-        <button className="button" disabled={busy}>{creating ? 'Create account' : 'Sign in'}</button>
-        <button
-          className="text-button"
-          type="button"
-          onClick={() => { setCreating(!creating); setError(''); }}
-        >
-          {creating ? 'I already have an account' : 'Create an account'}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function TaskList({ onFailure }) {
+function TaskList({ onSessionEnd }) {
   const [todos, setTodos] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,7 +18,7 @@ function TaskList({ onFailure }) {
       await action();
       return true;
     } catch (failure) {
-      if (failure.status === 401) onFailure();
+      if (failure.status === 401) onSessionEnd();
       else setError(failure.message);
       return false;
     } finally {
@@ -172,28 +112,27 @@ function TaskList({ onFailure }) {
   );
 }
 
-export function Tasks() {
-  const [signedIn, setSignedIn] = useState(isSignedIn);
-  const [notice, setNotice] = useState('');
-
-  function leave(message) {
-    signOut();
-    setNotice(message);
-    setSignedIn(false);
-  }
-
+export function Tasks({ signedIn, onSessionEnd }) {
   return (
-    <section className="tasks" aria-labelledby="tasks-heading">
+    <section className="tasks" id="tasks" aria-labelledby="tasks-heading">
       <div className="section-heading">
         <div>
           <h2 id="tasks-heading">Your tasks</h2>
-          <p>Saved to your account</p>
+          <p>{signedIn ? 'Saved to your account' : 'Plan what to study next'}</p>
         </div>
-        {signedIn && <button className="text-button" type="button" onClick={() => leave('')}>Sign out</button>}
       </div>
-      {signedIn
-        ? <TaskList onFailure={() => leave('Your session has ended. Sign in again.')} />
-        : <AccountForm notice={notice} onSignedIn={() => setSignedIn(true)} />}
+      {signedIn ? <TaskList onSessionEnd={onSessionEnd} /> : (
+        <div className="task-card tasks-prompt">
+          <div>
+            <h3>Log in to manage your tasks</h3>
+            <p>Your lesson progress works without an account.</p>
+          </div>
+          <div className="account-actions">
+            <Link className="button secondary" to="/login">Log in</Link>
+            <Link className="button" to="/signup">Sign up</Link>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -29,7 +29,10 @@ if (apiUrl) {
   app.use('/api', (req, res) => res.status(503).json({ detail: 'The backend address is not configured.' }));
 }
 
-app.use(express.static(fileURLToPath(new URL('./dist', import.meta.url))));
+const dist = fileURLToPath(new URL('./dist', import.meta.url));
+app.use(express.static(dist));
+// The account pages are part of the same site. Keep in step with src/router.js.
+app.get(['/login', '/signup'], (req, res) => res.sendFile('index.html', { root: dist }));
 
 app.listen(port, (error) => {
   if (error) throw error;
